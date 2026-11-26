@@ -1,7 +1,10 @@
-<a href="index.php?modul=mahasiswa_edit&id=<?= (int) $mhs['id'] ?>">
-    Edit
-</a>
+<?php
+// Menghapus semua variabel session
+$_SESSION = [];
 
-<a href="index.php?modul=mahasiswa_hapus&id=<?= (int) $mhs['id'] ?>">
-    Hapus
-</a>
+// Menghancurkan session server
+session_destroy();
+
+// Alihkan kembali ke beranda
+echo "<script>alert('Anda telah berhasil logout.'); window.location='index.php?modul=beranda';</script>";
+exit;

@@ -1,76 +1,64 @@
 <?php
-require_once __DIR__ . '/../koneksi.php';
+// Mengambil data secara langsung dari tabel database menggunakan MySQLi
+// Menggunakan LEFT JOIN untuk mengambil nama_prodi dari tabel prodi berdasarkan relasi prodi_id
+$query = "SELECT biodata_mhs.*, prodi.nama_prodi 
+          FROM biodata_mhs 
+          LEFT JOIN prodi ON biodata_mhs.prodi_id = prodi.id_prodi 
+          ORDER BY biodata_mhs.id DESC";
+$result = mysqli_query($conn, $query);
 
-$query = mysqli_query(
-  $conn,
-  "SELECT id, nim, nama, prodi, ipk
-     FROM biodata_mhs
-     ORDER BY id DESC"
-);
-
-if (!$query) {
-  die("Gagal mengambil data mahasiswa.");
+$listMhs = [];
+if ($result) {
+  while ($row = mysqli_fetch_assoc($result)) {
+    $listMhs[] = $row;
+  }
+} else {
+  echo "<p style='color:red;'>Gagal memuat data dari database: " . mysqli_error($conn) . "</p>";
 }
 ?>
 
-<h2 style="color:#2c3e50; margin-top:0;">Data Mahasiswa</h2>
+<h2 style="color:#2c3e50; margin-top:0;">Daftar Mahasiswa Aktif (CRUD)</h2>
+<p>Berikut adalah data mahasiswa yang dikelola secara penuh melalui operasi database MySQLi dengan relasi tabel.</p>
 
-<table style="width:100%; border-collapse:collapse;">
-  <thead>
-    <tr style="background-color:#2c3e50; color:white;">
-      <th style="padding:10px; border:1px solid #ddd;">No.</th>
-      <th style="padding:10px; border:1px solid #ddd;">NIM</th>
-      <th style="padding:10px; border:1px solid #ddd;">Nama Mahasiswa</th>
-      <th style="padding:10px; border:1px solid #ddd;">Program Studi</th>
-      <th style="padding:10px; border:1px solid #ddd;">IPK</th>
-      <th style="padding:10px; border:1px solid #ddd;">Aksi</th>
-    </tr>
-  </thead>
+<a href="index.php?modul=mahasiswa_tambah"
+  style="background: #27ae60; color: white; padding: 8px 12px; text-decoration: none; border-radius: 4px; font-weight: bold; display: inline-block; margin-bottom: 15px;">+
+  Tambah Mahasiswa Baru</a>
 
-  <tbody>
-    <?php if (mysqli_num_rows($query) > 0): ?>
-      <?php $no = 1; ?>
-
-      <?php while ($mhs = mysqli_fetch_assoc($query)): ?>
-        <tr>
-          <td style="padding:10px; border:1px solid #ddd; text-align:center;">
-            <?= $no++ ?>
-          </td>
-          <td style="padding:10px; border:1px solid #ddd;">
-            <?= htmlspecialchars($mhs['nim']) ?>
-          </td>
-          <td style="padding:10px; border:1px solid #ddd;">
-            <?= htmlspecialchars($mhs['nama']) ?>
-          </td>
-          <td style="padding:10px; border:1px solid #ddd;">
-            <?= htmlspecialchars($mhs['prodi']) ?>
-          </td>
-          <td style="padding:10px; border:1px solid #ddd; text-align:center;">
-            <?= number_format((float) $mhs['ipk'], 2) ?>
-          </td>
-          <td style="padding:10px; border:1px solid #ddd; text-align:center; white-space:nowrap;">
-            <a href="pages/edit_mahasiswa.php?id=<?= (int) $mhs['id'] ?>"
-              style="background:#2980b9; color:white; padding:6px 10px; text-decoration:none; border-radius:4px;">
-              Edit
-            </a>
-
-            <a href="pages/hapus_mahasiswa.php?id=<?= (int) $mhs['id'] ?>"
-              onclick="return confirm('Yakin ingin menghapus data mahasiswa ini?')"
-              style="background:#c0392b; color:white; padding:6px 10px; text-decoration:none; border-radius:4px; margin-left:4px;">
-              Hapus
-            </a>
-          </td>
-        </tr>
-      <?php endwhile; ?>
-
-    <?php else: ?>
+<table border="1" cellpadding="8" cellspacing="0" style="width: 100%; border-collapse: collapse;">
+  <tr style="background-color: #f2f2f2;">
+    <th>No</th>
+    <th>NIM</th>
+    <th>Nama Lengkap</th>
+    <th>Program Studi</th>
+    <th>IPK</th>
+    <th style="text-align: center;">Aksi</th>
+  </tr>
+  <?php if (!empty($listMhs)): ?>
+    <?php $no = 1;
+    foreach ($listMhs as $m): ?>
       <tr>
-        <td colspan="6" style="padding:10px; border:1px solid #ddd; text-align:center;">
-          Belum ada data mahasiswa.
+        <td><?php echo $no++; ?></td>
+        <td><strong><?php echo htmlspecialchars($m['nim']); ?></strong></td>
+        <td><?php echo htmlspecialchars($m['nama']); ?></td>
+        <td>
+          <?php
+          // Menampilkan nama prodi dari tabel relasi, jika kosong tampilkan pesan default
+          echo !empty($m['nama_prodi']) ? htmlspecialchars($m['nama_prodi']) : '<em>Belum diatur</em>';
+          ?>
+        </td>
+        <td><?php echo $m['ipk']; ?></td>
+        <td style="text-align: center;">
+          <a href="index.php?modul=mahasiswa_edit&id=<?php echo $m['id']; ?>"
+            style="color: #2980b9; text-decoration: none; font-weight: bold; margin-right: 10px;">Edit</a>
+          <a href="index.php?modul=mahasiswa_hapus&id=<?php echo $m['id']; ?>"
+            style="color: #c0392b; text-decoration: none; font-weight: bold;"
+            onclick="return confirm('Yakin ingin menghapus data ini?');">Hapus</a>
         </td>
       </tr>
-    <?php endif; ?>
-  </tbody>
+    <?php endforeach; ?>
+  <?php else: ?>
+    <tr>
+      <td colspan="6" style="text-align:center; color:red;">Belum ada rekaman data mahasiswa di database.</td>
+    </tr>
+  <?php endif; ?>
 </table>
-
-<?php mysqli_free_result($query); ?>

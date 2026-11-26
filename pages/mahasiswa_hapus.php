@@ -2,6 +2,7 @@
 $id = $_GET['id'] ?? '';
 
 if (!empty($id)) {
+    // Menjalankan query DELETE berdasarkan ID
     $query = "DELETE FROM biodata_mhs WHERE id = '$id'";
     $hapus = mysqli_query($conn, $query);
 
@@ -12,6 +13,6 @@ if (!empty($id)) {
         echo "<br><a href='index.php?modul=mahasiswa'>Kembali ke Daftar Mahasiswa</a>";
     }
 } else {
+    // Jika tidak ada ID di URL, kembalikan ke halaman mahasiswa
     echo "<script>window.location='index.php?modul=mahasiswa';</script>";
 }
-?>

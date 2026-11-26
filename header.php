@@ -3,74 +3,62 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal Akademik Kampus Nusantara</title>
-
+  <title>Website Dinamis & Autentikasi Session</title>
   <style>
-    * {
-      box-sizing: border-box;
-    }
-
     body {
       font-family: Arial, sans-serif;
-      background: #f4f6f9;
-      color: #333;
+      background-color: #f4f4f9;
       margin: 0;
+      padding: 0;
     }
 
     header {
       background: #2c3e50;
       color: white;
-      padding: 22px;
+      padding: 20px;
       text-align: center;
     }
 
-    header h1 {
-      margin: 0;
-      font-size: 28px;
-    }
-
     .user-info {
-      margin-top: 10px;
-      color: #1abc9c;
+      margin-top: 8px;
       font-size: 14px;
+      color: #1abc9c;
     }
 
     nav {
       background: #34495e;
-      padding: 14px;
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 22px;
+      padding: 10px;
+      text-align: center;
     }
 
     nav a {
       color: white;
+      margin: 0 12px;
       text-decoration: none;
       font-weight: bold;
     }
 
     nav a:hover {
       color: #1abc9c;
+      text-decoration: underline;
     }
 
     .container {
-      max-width: 1100px;
+      max-width: 800px;
       margin: 30px auto;
-      padding: 25px;
       background: white;
+      padding: 25px;
       border-radius: 8px;
-      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
-      min-height: 300px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      min-height: 250px;
     }
 
     footer {
+      text-align: center;
+      padding: 15px;
       background: #2c3e50;
       color: white;
-      text-align: center;
-      padding: 16px;
-      margin-top: 30px;
+      margin-top: 40px;
       font-size: 13px;
     }
 
@@ -88,29 +76,8 @@
     }
 
     th {
-      background: #2c3e50;
+      background-color: #2c3e50;
       color: white;
-    }
-
-    input,
-    select,
-    textarea {
-      max-width: 100%;
-    }
-
-    @media (max-width: 600px) {
-      header h1 {
-        font-size: 22px;
-      }
-
-      nav {
-        gap: 12px;
-      }
-
-      .container {
-        margin: 15px;
-        padding: 15px;
-      }
     }
   </style>
 </head>
@@ -118,13 +85,14 @@
 <body>
 
   <header>
-    <h1>Portal Akademik Kampus Nusantara</h1>
+    <h1 style="margin:0;">Portal Akademik Kampus Nusantara</h1>
 
-    <?php if (!empty($_SESSION['login_status'])): ?>
+    <!-- Menampilkan informasi user jika session login masih aktif -->
+    <?php if (isset($_SESSION['login_status']) && $_SESSION['login_status'] === true): ?>
       <div class="user-info">
-        Halo,
-        <strong><?= htmlspecialchars($_SESSION['nama_lengkap']) ?></strong>
-        (<?= htmlspecialchars($_SESSION['username']) ?>)
+        Halo, <strong><?php echo htmlspecialchars($_SESSION['nama_lengkap']); ?></strong>
+        (<em><?php echo htmlspecialchars($_SESSION['username']); ?></em>) | Status: <span
+          style="color: #2ecc71;">Aktif</span>
       </div>
     <?php endif; ?>
   </header>
@@ -132,15 +100,19 @@
   <nav>
     <a href="index.php?modul=beranda">Beranda</a>
     <a href="index.php?modul=profil">Profil Kampus</a>
+    <a href="index.php?modul=mahasiswa">Data Mahasiswa (CRUD)</a>
     <a href="index.php?modul=kontak">Kontak</a>
 
-    <?php if (!empty($_SESSION['login_status'])): ?>
-      <a href="index.php?modul=mahasiswa">Data Mahasiswa</a>
-      <a href="index.php?modul=logout" onclick="return confirm('Yakin ingin logout?')">
-        Logout
-      </a>
+    <!-- Tampilkan menu Kelola Admin hanya jika sesi login aktif -->
+    <?php if (isset($_SESSION['login_status'])): ?>
+      <a href="index.php?modul=admin" style="color: #1abc9c;">Kelola Admin</a>
+    <?php endif; ?>
+
+    <!-- Pergantian Tombol Login/Logout -->
+    <?php if (isset($_SESSION['login_status'])): ?>
+      <a href="index.php?modul=logout" style="color: #e74c3c;" onclick="return confirm('Keluar dari sistem?');">Logout</a>
     <?php else: ?>
-      <a href="index.php?modul=login">Login Admin</a>
+      <a href="index.php?modul=login" style="color: #f1c40f;">Login Admin</a>
     <?php endif; ?>
   </nav>
 

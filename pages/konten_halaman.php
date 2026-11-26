@@ -39,6 +39,6 @@ function renderKontenHalaman($conn, $modul)
     ?>
     <h2 style="color:#2c3e50; margin-top:0;"><?php echo htmlspecialchars($judul, ENT_QUOTES, 'UTF-8'); ?></h2>
     <?php echo $isi; ?>
-    <?php
+<?php
 }
 ?>
